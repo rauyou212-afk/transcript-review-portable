@@ -1,0 +1,7 @@
+mlx==0.32.5
+mlx-audio==0.4.8
+mlx-lm==0.32.2
+transformers==5.26.0
+sentencepiece==0.2.3
+webrtcvad-wheels==2.0.14.post1
+imageio-ffmpeg>=0.6,<1

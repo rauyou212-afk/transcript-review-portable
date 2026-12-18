@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>转写标记与复核 · 便携版</title>
+<style>__CSS__</style>
+</head>
+<body spellcheck="false">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-8v6"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v3M3 19l3-8h16l-3 8z"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M5 21V4c4-5 10 4 15 0v10c-5 4-11-5-15 0"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8m1 3a6 6 0 0 1 4 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M6 3 2 8l5 1M3 8a9 9 0 1 1 1 10"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="m10 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2Zm9-1v5m-2.5-2.5h5"/></symbol>
+</defs>
+</svg>
+<header class="top">
+  <div class="frame row wide">
+    <div class="brand"><span class="logo"><svg><use href="#i-wave"/></svg></span><h1>转写标记与复核</h1><span id="localBadge" class="tag">本机离线</span></div>
+    <div class="row actions">
+      <span id="dirty" class="sub"></span>
+      <button data-pick="audio" class="quiet" id="another" hidden>换录音</button>
+      <button data-pick="project" class="quiet"><svg><use href="#i-open"/></svg>打开工程</button>
+      <button id="save" class="filled" hidden><svg><use href="#i-save"/></svg>保存工程</button>
+      <button id="export" hidden>导出<svg><use href="#i-down"/></svg></button>
+      <button id="models" class="green"><svg><use href="#i-spark"/></svg>模型接入</button>
+      <button id="keys" class="quiet">快捷键</button>
+      <button id="help" class="circle" aria-label="使用帮助" title="使用帮助">?</button>
+      <button id="quit" class="quiet" hidden>退出</button>
+    </div>
+  </div>
+</header>
+<main class="frame">
+ <section id="home">
+  <div class="welcome">
+    <div class="intro">
+      <div class="eyebrow"><span></span>会议校对 · 便携版</div>
+      <h2>听清每句话，<br>记准每个人。</h2>
+      <p id="introText">先标记几段熟悉的声音，转写后逐句回听。<br>也可直接导入字幕，对照不同版本。</p>
+      <button id="demo" class="demo"><svg><use href="#i-play"/></svg>试用双音练习 <small>00:12</small></button>
+    </div>
+    <div id="drop" role="group" aria-label="拖入本地录音">
+      <div class="art">__WAVE__</div>
+      <h3>把录音拖到这里</h3>
+      <p>WAV、MP3、M4A 及浏览器可播放的音视频</p>
+      <button class="filled big" data-pick="audio"><svg><use href="#i-add"/></svg>选择本机录音</button>
+      <button class="link" data-pick="project">从已有工程继续</button>
+    </div>
+  </div>
+  <div class="steps">
+    <div><b>01</b><h3>标记发言人</h3><p>填预计人数、名单和术语。听原声，或从带时间的初稿里圈出一句。</p></div>
+    <div><b>02</b><h3>核对人和文字</h3><p>先看抢话、短回应和两版分歧。可整组命名，也可只改一句。</p></div>
+    <div><b>03</b><h3>带走核实稿</h3><p>导出字幕或逐字稿。保存工程后，下次选择原录音就能接着做。</p></div>
+  </div>
+  <div id="homeNotice" class="helpbar"></div>
+ </section>
+ <section id="workspace" hidden>
+  <div class="switcher row wide">
+    <div class="file"><svg><use href="#i-wave"/></svg><strong id="filename"></strong><span id="duration"></span></div>
+    <div id="health" class="sub"></div>
+    <div class="row runactions">
+      <button id="run" class="filled" data-service hidden><svg><use href="#i-wave"/></svg>语音转写</button>
+      <button id="assist" data-service hidden><svg><use href="#i-spark"/></svg>文字辅助</button>
+      <button data-pick="tracks"><svg><use href="#i-upload"/></svg>导入转写结果</button>
+      
+    </div>
+  </div>
+  <div class="player" id="dock">
+    <audio id="player" preload="metadata"></audio>
+    <div class="transport">
+      <button id="play" title="播放或暂停 · 空格" aria-label="播放"><svg><use href="#i-play"/></svg></button>
+      <div class="clock"><b id="now">00:00.000</b><div class="row"><button id="back3" title="后退 3 秒 · J">−3 秒</button><button id="next3" title="前进 3 秒 · L">+3 秒</button></div></div>
+      <div class="sound">
+        <canvas id="wave" aria-hidden="true"></canvas>
+        <div class="view" id="view"></div><i id="cursor"></i>
+        <input type="range" min="0" step="0.001" max="100" value="0" id="seek" aria-label="定位原声">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <select id="rate" aria-label="语速"><option value=".6">0.6×</option><option value=".8">0.8×</option><option value="1" selected>1.0×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select>
+    </div>
+    <div class="selection row">
+      <div class="pair"><button id="in" title="把当前播放位置设为起点">起点 <kbd>I</kbd></button><input id="start" aria-label="选区起点"></div>
+      <span class="dash">到</span>
+      <div class="pair"><button id="out" title="把当前播放位置设为终点">终点 <kbd>O</kbd></button><input id="end" aria-label="选区终点"></div>
+      <button id="replay"><svg><use href="#i-play"/></svg>回听选段</button>
+      <label class="row"><input id="loop" type="checkbox">循环</label>
+      <div class="spacer"></div>
+      <button id="recent">刚才 6 秒</button>
+      <button id="locate">定位到当前句</button>
+    </div>
+  </div>
+  
+  <div id="notice" class="banner" role="status" hidden></div>
+  <details id="advice" hidden><summary>文字建议 · 仅供回听参考</summary><div id="answer"></div></details>
+  <div class="tools row wide">
+    <div class="row" id="statusLine"><strong id="progress"></strong><progress value="0" max="1" id="bar"></progress><span id="groupsInfo"></span></div>
+    <div class="row toolRight">
+      <button id="undo" disabled><svg><use href="#i-back"/></svg>撤销</button>
+      <button id="redo" disabled>重做</button>
+      <button id="restoreRow">恢复本句</button>
+    <nav class="row tabs" aria-label="工作步骤">
+      <button id="beforeTab"><svg><use href="#i-pin"/></svg>转前标记 <span id="markCount"></span></button>
+      <button id="afterTab"><svg><use href="#i-check"/></svg>转后核实 <span id="doneCount"></span></button>
+    </nav>
+    </div>
+  </div>
+  <section id="before" class="grid">
+    <div class="column">
+      <article>
+        <div class="row wide"><h2><svg><use href="#i-user"/></svg>会议人员</h2><label class="row sub">预计发言 <input id="expected" min="1" max="999" type="number" inputmode="numeric" placeholder="可空"> 人</label></div>
+        <label for="people">姓名与角色 <small>每人一行，角色可省略</small></label>
+        <textarea id="people" rows="3" maxlength="18000" placeholder="陈澄 / 主持人&#10;黄岚 / 设计&#10;方明 / 采购"></textarea>
+        <label for="terms">人名与专有词 <small>可选作转写提示</small></label>
+        <textarea id="terms" rows="2" maxlength="18000" placeholder="项目名、地名、产品名等，用逗号分隔"></textarea>
+      </article>
+      <article class="markBox">
+        <div class="row wide"><h2 id="markTitle"><svg><use href="#i-pin"/></svg>这段是谁说的</h2><span id="rangeInfo" class="tag"></span></div>
+        <p class="sub">用播放器的起点、终点圈出一人的清晰发言。尽量避开抢话。</p>
+        <div id="peopleChips" class="chips"></div>
+        <input id="who" list="names" autocomplete="off" maxlength="100" placeholder="选择或输入姓名" aria-label="标记姓名">
+        <input id="markNote" maxlength="500" placeholder="原句或备注（可选）" aria-label="标记备注">
+        <div class="row"><button class="filled grow" id="mark">保存这段标记</button><button id="resetMark" hidden>取消编辑</button></div>
+      </article>
+    </div>
+    <article class="tall">
+      <div class="row wide">
+        <div class="row miniTabs"><button id="marksView">已标记 <span></span></button><button id="roughView">初稿 <span></span></button></div>
+        <div class="row"><button id="draftBtn" data-service hidden>生成初稿</button><button class="quiet" data-pick="draft">导入初稿</button></div>
+      </div>
+      <div id="preList" class="list"></div>
+    </article>
+  </section>
+  <section id="after" hidden>
+    <div id="emptyAfter" class="empty panel">
+      <svg><use href="#i-wave"/></svg><h2>准备核对转写稿</h2>
+      <p>可导入带时间的 JSON、SRT 或 VTT，多份稿件可一起选。</p>
+      <div class="row center"><button class="filled" data-service hidden id="meetingBtn">语音转写</button><button data-pick="tracks">选择已有稿件</button><button id="useDraft" hidden>用初稿开始核实</button></div>
+    </div>
+    <div id="review" hidden>
+      <div class="grid inspect">
+        <article class="queue">
+          <div class="search row"><input type="search" id="search" placeholder="查发言、姓名或笔记" aria-label="搜索"><select id="personFilter" aria-label="按说话人筛选"></select></div>
+          <div class="row miniTabs" id="filters"></div>
+          <div id="list" class="list"></div>
+        </article>
+        <article id="detail">
+          <div class="row wide"><div class="row"><button id="playRow" class="green"><svg><use href="#i-play"/></svg><span></span></button><span id="position" class="sub"></span><div class="row" id="flags"></div></div>
+            <div class="row"><button id="prev">上一句</button><button id="next">下一句</button></div></div>
+          <div class="row wide">
+            <div class="row"><h2>核实稿</h2><span id="original" class="sub"></span></div>
+            <button id="manage"><svg><use href="#i-user"/></svg>批量确认说话人 <span id="suggestCount"></span></button>
+          </div>
+          <div class="row pickLine"><span class="sub">仅本句</span><div class="chips" id="rowPeople" aria-label="只改本句说话人"></div></div>
+          <div class="row">
+            <input id="person" list="names" autocomplete="off" maxlength="100" placeholder="只改本句说话人" aria-label="本句说话人">
+            <button id="followGroup">跟随整组</button>
+            <button id="markFromRow">用这句标人</button>
+            <button id="fixTime" title="把播放器上设的起止时间写到本句">套用选区时间</button>
+          </div>
+          <textarea id="text" title="按 Esc 退出正文编辑，使用复核快捷键" maxlength="20000" rows="2" aria-label="本句核实稿" placeholder="在这里修正原文"></textarea>
+          <div class="row edits">
+            <button id="split">拆分本句</button><button id="insert">补一句</button><button id="parallel">补充同时发言</button>
+            <span id="splitHint" class="sub">拆分时先暂停原声，再点正文断开处</span>
+          </div>
+          <div class="row notebook"><label class="sub" for="note">本句笔记</label><textarea id="note" rows="1" maxlength="20000" placeholder="可搜索，随工程保存，不进逐字稿和字幕"></textarea></div>
+          <div class="row wide decisions">
+            <button id="omit" class="quiet">略过此句</button>
+            <div class="row"><button id="doubt">标疑并下一句</button><button class="filled" id="done"><svg><use href="#i-check"/></svg>核实并下一句</button></div>
+          </div>
+          <div id="comparison"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <div class="footer row wide"><span id="keyInfo"></span><span>离开前请保存工程</span></div>
+ </section>
+</main>
+<datalist id="names"></datalist>
+<input hidden type="file" id="audioFile" accept="audio/*,video/*,.m4a,.wav,.mp3,.mp4,.mov,.flac">
+<input hidden type="file" id="projectFile" accept=".json">
+<input hidden type="file" id="draftFile" accept=".srt,.vtt,.json">
+<input hidden type="file" id="tracksFile" accept=".srt,.vtt,.json" multiple>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <div class="row wide modalTop"><h2 id="modalTitle"></h2><button class="circle" aria-label="关闭" id="close"><svg><use href="#i-close"/></svg></button></div>
+ <div id="modalBody"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="busy" role="status" hidden><div class="row wide"><span class="spinner"></span><strong id="jobInfo"></strong><button id="cancel" hidden>停止</button></div><small id="jobState"></small></div>
+<script>
+'use strict';
+__JS__
+</script>
+</body>
+</html>

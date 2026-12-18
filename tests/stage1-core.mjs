@@ -1,0 +1,75 @@
+import {strict as assert} from 'node:assert';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const D=runInNewContext(readFileSync('src/core.js','utf8')+';Desk');
+const clone=x=>JSON.parse(JSON.stringify(x));
+const media={name:'测试.wav',duration:60,size:1,sha256:'',fingerprint:''};
+const p=D.blank(media);
+const rows=[{start:0,end:5,sp:'S01',text:'首选正文',moss_text:'原稿甲'},
+  {start:5,end:8,sp:'S02',text:'其他',moss_text:'其他'}];
+p.tracks=D.readTrack('dual.json',JSON.stringify({mode:'dual',rows}),media);
+p.rows=D.makeRows(p.tracks);
+p.groups=[{sp:'S01',name:'整组姓名'}];
+const original=clone(p.rows[0]);
+assert.equal(original.base.text,'首选正文');
+assert.equal(p.tracks[0].rows[0].text,'原稿甲');
+p.tracks=D.addTracks(p,D.readTrack('new.json',JSON.stringify([{...rows[0],text:'追加稿',moss_text:undefined}]),media));
+const first={...p.rows[0],text:'手改',start:1,end:2,unknown:true,note:'原笔记',doubt:true};
+const second={...first,start:2,end:3,text:'中段',unknown:false,person:'单独指定',note:'第二段'};
+const third={...second,start:3,end:4,text:'末段',note:'第三段',doubt:false,omit:true};
+p.rows.splice(0,1,first,second,third);
+const sameTime={start:1,end:2};
+const manual=D.manualRow(p.rows,sameTime,'补录者','手改',true);
+p.rows.push(manual);
+p.rows.push(D.manualRow(p.rows,sameTime,'其他人','手改',false));
+p.rows.sort(D.sortRows);
+assert.equal(new Set(p.rows.map(r=>r.base.id)).size,4);
+assert.equal(D.speaker(p,first),'未确定');
+assert.equal(D.speaker(p,second),'单独指定');
+assert.equal(D.speaker(p,p.rows.at(-1)),'S02');
+assert.ok(D.analyze(p).flags.get(first).includes('重叠'));
+const reopened=D.restore(clone(p));
+for(const piece of reopened.rows.filter(r=>r.base.id===first.base.id)){
+  const {parts,target}=D.restorePlan(reopened.rows,piece);
+  assert.equal(parts.length,3);
+  assert.deepEqual(clone(target),{...original,note:'原笔记\n第二段\n第三段'});
+  assert.equal(D.speaker(reopened,target),'整组姓名');
+}
+const input=clone(p);
+assert.equal(D.restorePlan(p.rows,manual).parts.length,1);
+assert.deepEqual(clone(p),input);
+const conflict=clone(p);
+conflict.rows.find(r=>r.text==='中段').base.text='冲突的基线';
+assert.throws(()=>D.restore(conflict),/初始选稿不一致/);
+const broken=clone(p);broken.rows[0].base.end=10000;
+assert.throws(()=>D.restore(broken),/起止时间/);
+const old=clone(p);
+for(const r of old.rows){delete r.base;delete r.doubt;delete r.unknown}
+delete old.quick;
+const legacy=D.restore(old);
+assert.equal(new Set(legacy.rows.map(r=>r.base.id)).size,old.rows.length);
+assert.ok(legacy.rows.every(r=>r.base.kind==='旧稿'&&r.base.text===r.text));
+const partial=clone(p);
+delete partial.rows[0].base;
+const migrated=D.restore(partial);
+assert.equal(D.restorePlan(migrated.rows,migrated.rows[0]).parts.length,1);
+assert.equal(D.restorePlan(migrated.rows,migrated.rows[0]).target.text,'手改');
+const badStates=clone(p);
+badStates.rows[0].done=badStates.rows[0].omit=badStates.rows[0].doubt=true;
+const normalized=D.restore(badStates).rows[0];
+assert.ok(normalized.omit&&!normalized.done&&!normalized.doubt);
+assert.throws(()=>D.transcript(p,'txt',true),/还没有已核实/);
+p.rows.at(-1).done=true;
+first.text='';
+assert.equal(D.transcript(p,'txt',true).trim(),'[00:05.000 – 00:08.000] S02　其他');
+assert.throws(()=>D.transcript(p,'txt'),/空白正文/);
+first.text='手改';
+for(const k of ['txt','md','srt']){
+  const text=D.transcript(p,k);
+  assert.ok(text.includes('手改')&&text.includes('未确定')&&!text.includes('末段')&&!text.includes('原笔记'));
+}
+assert.ok(!D.assist(p).includes('原笔记'));
+assert.ok(D.assist(p).includes('有疑问'));
+const names=D.people({...p,rows:[{sp:'王甲'},{sp:'01/S02'}]});
+assert.ok(names.includes('王甲')&&!names.includes('01/S02'));
+console.log('OK · initial picks, nested splits, independent identical manual turns, legacy migration, validation and export');
